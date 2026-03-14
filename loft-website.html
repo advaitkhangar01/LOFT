@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOFT — Coworking for people who build.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-warm: #F5F0E8;
+    --bg-dark: #111010;
+    --text-dark: #1A1A1A;
+    --text-muted: #6B6560;
+    --accent: #E8640A;
+    --accent-light: #F5874A;
+    --border: #D8D0C4;
+    --border-dark: #2A2A2A;
+    --surface: #EDE8DF;
+    --surface-dark: #1E1D1B;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg-warm);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+    opacity: 0.6;
+  }
+  a, button { cursor: none; }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: var(--bg-warm);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  nav.dark-nav {
+    background: var(--bg-dark);
+    border-bottom-color: var(--border-dark);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--text-dark);
+    text-decoration: none;
+  }
+  nav.dark-nav .nav-logo { color: #fff; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex; gap: 32px; align-items: center;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  nav.dark-nav .nav-links a { color: #888; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff !important;
+    padding: 10px 20px;
+    border: none;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--accent-light) !important; color: #fff !important; }
+
+  /* PAGE SYSTEM */
+  .page { display: none; padding-top: 64px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ==================== HOME PAGE ==================== */
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 48px 80px;
+    overflow: hidden;
+    background: #0E0D0B;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      linear-gradient(160deg, rgba(232,100,10,0.08) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,0.015) 60px, rgba(255,255,255,0.015) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,0.015) 60px, rgba(255,255,255,0.015) 61px);
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 12vw, 160px);
+    line-height: 0.9;
+    color: #fff;
+    letter-spacing: -1px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-headline em {
+    font-style: normal;
+    color: var(--accent);
+    -webkit-text-stroke: 0;
+  }
+  .hero-sub {
+    font-family: 'Barlow', sans-serif;
+    font-size: 18px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    margin-top: 28px;
+    max-width: 480px;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 16px; align-items: center;
+    margin-top: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff;
+    padding: 16px 32px;
+    border: none; text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--accent-light); transform: translateY(-2px); }
+  .btn-outline {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: transparent;
+    color: rgba(255,255,255,0.7);
+    padding: 16px 32px;
+    border: 1px solid rgba(255,255,255,0.2);
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .hero-trust {
+    position: absolute; bottom: 80px; right: 48px;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    opacity: 0;
+    animation: fadeLeft 0.8s 1s forwards;
+  }
+  .trust-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+  .trust-item span { color: var(--accent); margin-right: 8px; }
+  .hero-number {
+    position: absolute; top: 80px; right: 48px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 200px;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    user-select: none;
+    z-index: 1;
+  }
+
+  /* PLANS PREVIEW */
+  .section { padding: 100px 48px; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 0.95;
+    color: var(--text-dark);
+    letter-spacing: 0.5px;
+  }
+  .plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    margin-top: 60px;
+    border: 1px solid var(--border);
+    background: var(--border);
+  }
+  .plan-card {
+    background: var(--bg-warm);
+    padding: 48px 40px;
+    transition: background 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .plan-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: transparent;
+    transition: background 0.3s;
+  }
+  .plan-card:hover::before { background: var(--accent); }
+  .plan-card:hover { background: var(--surface); }
+  .plan-card.featured {
+    background: var(--text-dark);
+    color: #fff;
+  }
+  .plan-card.featured::before { background: var(--accent); }
+  .plan-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 10px;
+    display: inline-block;
+    margin-bottom: 24px;
+  }
+  .plan-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .plan-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .plan-price-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+  .plan-card.featured .plan-price-note { color: rgba(255,255,255,0.4); }
+  .plan-features { list-style: none; margin-bottom: 40px; }
+  .plan-features li {
+    font-size: 14px;
+    font-weight: 300;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 12px; align-items: center;
+  }
+  .plan-card.featured .plan-features li { border-bottom-color: rgba(255,255,255,0.1); }
+  .plan-features li::before { content: '→'; color: var(--accent); font-size: 12px; }
+  .plan-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--text-dark);
+    padding: 14px 28px;
+    border: 1px solid var(--text-dark);
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+  }
+  .plan-card.featured .plan-cta {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .plan-cta:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* FLOOR MAP SECTION */
+  .floormap-section {
+    background: var(--text-dark);
+    padding: 100px 48px;
+    color: #fff;
+  }
+  .floormap-section .section-title { color: #fff; }
+  .floormap-container {
+    margin-top: 60px;
+    position: relative;
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+  }
+  .floormap-svg-wrap {
+    flex: 1;
+    background: #1A1A18;
+    border: 1px solid var(--border-dark);
+    padding: 32px;
+    position: relative;
+  }
+  #floor-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .cabin-zone {
+    fill: rgba(232,100,10,0.08);
+    stroke: rgba(232,100,10,0.3);
+    stroke-width: 1;
+    cursor: none;
+    transition: fill 0.2s, stroke 0.2s;
+  }
+  .cabin-zone:hover {
+    fill: rgba(232,100,10,0.25);
+    stroke: rgba(232,100,10,0.8);
+  }
+  .cabin-zone.selected {
+    fill: rgba(232,100,10,0.35);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .zone-label {
+    fill: rgba(255,255,255,0.5);
+    font-family: 'DM Mono', monospace;
+    font-size: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+    transition: fill 0.2s;
+  }
+  .cabin-zone:hover + .zone-label,
+  .cabin-zone.selected + .zone-label { fill: var(--accent); }
+  .open-zone {
+    fill: rgba(255,255,255,0.02);
+    stroke: rgba(255,255,255,0.08);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+  .wall { fill: #2A2926; stroke: #3A3936; stroke-width: 0.5; }
+  .floormap-legend {
+    width: 280px;
+    flex-shrink: 0;
+  }
+  .legend-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+  .legend-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-dark);
+    cursor: none;
+  }
+  .legend-item.selected .legend-name { color: var(--accent); }
+  .legend-row {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .legend-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.8);
+    transition: color 0.2s;
+  }
+  .legend-seats {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.3);
+  }
+  .legend-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+  .map-tooltip {
+    position: absolute;
+    background: var(--bg-warm);
+    color: var(--text-dark);
+    padding: 12px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    pointer-events: none;
+    z-index: 10;
+    border-left: 2px solid var(--accent);
+    white-space: nowrap;
+    display: none;
+  }
+
+  /* AMENITIES */
+  .amenities-section { background: var(--surface); }
+  .amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    margin-top: 60px;
+    border: 1px solid var(--border);
+    background: var(--border);
+  }
+  .amenity-card {
+    background: var(--surface);
+    padding: 40px 32px;
+    transition: background 0.3s;
+  }
+  .amenity-card:hover { background: var(--bg-warm); }
+  .amenity-icon {
+    width: 40px; height: 40px;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .amenity-name {
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .amenity-desc {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-section { padding: 100px 48px; }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .testimonial-card {
+    border: 1px solid var(--border);
+    padding: 40px;
+    position: relative;
+    background: var(--bg-warm);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .testimonial-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .testimonial-quote {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--text-dark);
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+  .testimonial-author {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .author-avatar {
+    width: 48px; height: 48px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .author-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .author-role {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+  .rating-stars {
+    position: absolute; top: 40px; right: 40px;
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  /* LOCATION */
+  .location-section {
+    background: var(--text-dark);
+    padding: 100px 48px;
+    color: #fff;
+  }
+  .location-section .section-title { color: #fff; }
+  .location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    margin-top: 60px;
+    align-items: center;
+  }
+  .location-map-placeholder {
+    background: #1A1A18;
+    border: 1px solid var(--border-dark);
+    height: 360px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-grid-lines {
+    position: absolute; inset: 0;
+    background: 
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 41px);
+  }
+  .map-pin {
+    width: 48px; height: 48px;
+    background: var(--accent);
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    position: relative; z-index: 2;
+  }
+  .map-pin-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    position: relative; z-index: 2;
+  }
+  .location-details { display: flex; flex-direction: column; gap: 32px; }
+  .location-item {
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+  .location-item-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .location-item-value {
+    font-size: 16px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+  }
+
+  /* LOFT NIGHTS TEASER */
+  .nights-teaser {
+    padding: 100px 48px;
+    background: var(--bg-warm);
+    position: relative;
+    overflow: hidden;
+  }
+  .nights-teaser::before {
+    content: 'NIGHTS';
+    position: absolute;
+    right: -20px; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 300px;
+    color: rgba(0,0,0,0.04);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  .nights-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .nights-content .section-title { color: var(--text-dark); }
+  .nights-desc {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-top: 24px;
+    margin-bottom: 40px;
+  }
+  .email-capture {
+    display: flex;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .email-capture input {
+    flex: 1;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-dark);
+  }
+  .email-capture input::placeholder { color: var(--text-muted); }
+  .email-capture button {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--text-dark);
+    color: #fff;
+    padding: 16px 24px;
+    border: none;
+    transition: background 0.2s;
+  }
+  .email-capture button:hover { background: var(--accent); }
+  .nights-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .nights-card {
+    background: var(--text-dark);
+    padding: 28px;
+    aspect-ratio: 1;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .nights-card:hover { transform: scale(1.02); }
+  .nights-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    z-index: 1;
+  }
+  .nights-card-bg {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: rgba(255,255,255,0.05);
+  }
+  .nights-card-content { position: relative; z-index: 2; }
+  .nights-card-topic {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: #fff;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .nights-card-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nights-card:nth-child(2) { margin-top: 32px; }
+
+  /* FAQ */
+  .faq-section { padding: 100px 48px; background: var(--surface); }
+  .faq-list { margin-top: 60px; max-width: 800px; }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 0;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: none;
+    transition: color 0.2s;
+  }
+  .faq-q:hover { color: var(--accent); }
+  .faq-arrow {
+    font-size: 20px;
+    transition: transform 0.3s;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-left: 24px;
+  }
+  .faq-item.open .faq-arrow { transform: rotate(45deg); }
+  .faq-a {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s;
+    padding-bottom: 0;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding-bottom: 24px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--text-dark);
+    padding: 80px 48px 40px;
+    color: #fff;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 64px;
+    margin-bottom: 60px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+    display: block;
+    text-decoration: none;
+    color: #fff;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-tagline {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.6;
+    max-width: 260px;
+    margin-bottom: 32px;
+  }
+  .footer-contact-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.6);
+    padding: 12px 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    text-decoration: none;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .footer-contact-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .footer-col-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 24px;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 1px;
+  }
+
+  /* WHATSAPP FAB */
+  .whatsapp-fab {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    z-index: 200;
+    display: flex; align-items: center; gap: 12px;
+    background: #25D366;
+    color: #fff;
+    padding: 14px 20px;
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 8px 32px rgba(37,211,102,0.3);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .whatsapp-fab:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(37,211,102,0.4); }
+
+  /* ==================== PLANS PAGE ==================== */
+  .plans-hero {
+    background: var(--text-dark);
+    padding: 80px 48px;
+    color: #fff;
+  }
+  .plans-hero .section-title { color: #fff; }
+  .plans-hero-desc {
+    font-size: 16px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    max-width: 500px;
+    margin-top: 16px;
+    line-height: 1.7;
+  }
+  .pricing-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border-dark);
+    margin-top: 40px;
+    overflow: hidden;
+  }
+  .toggle-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    border: none;
+    transition: all 0.2s;
+  }
+  .toggle-btn.active { background: var(--accent); color: #fff; }
+  .full-plans-section { padding: 80px 48px; }
+  .full-plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 80px;
+  }
+  .addons-section { padding: 0 48px 80px; }
+  .addons-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+  .addons-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 40px;
+  }
+  .addons-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .addon-card {
+    background: var(--bg-warm);
+    padding: 32px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    transition: background 0.2s;
+    cursor: none;
+  }
+  .addon-card:hover { background: var(--surface); }
+  .addon-check {
+    width: 24px; height: 24px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .addon-card:hover .addon-check {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .addon-check::after { content: '✓'; font-size: 13px; color: transparent; }
+  .addon-card:hover .addon-check::after { color: #fff; }
+  .addon-name { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .addon-desc { font-size: 13px; font-weight: 300; color: var(--text-muted); line-height: 1.5; }
+  .addon-price { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); margin-top: 8px; }
+
+  /* ==================== BOOK PAGE ==================== */
+  .book-page { background: var(--bg-warm); }
+  .book-hero {
+    background: var(--text-dark);
+    padding: 60px 48px;
+  }
+  .book-hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .book-hero-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .booking-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 0;
+    min-height: 600px;
+  }
+  .booking-main { padding: 60px 48px; border-right: 1px solid var(--border); }
+  .step-indicator {
+    display: flex; gap: 0; margin-bottom: 60px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .step-item {
+    flex: 1;
+    padding: 16px 20px;
+    display: flex; gap: 12px; align-items: center;
+    border-right: 1px solid var(--border);
+    background: var(--bg-warm);
+    transition: background 0.2s;
+  }
+  .step-item:last-child { border-right: none; }
+  .step-item.active { background: var(--text-dark); color: #fff; }
+  .step-item.done { background: var(--accent); color: #fff; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    opacity: 0.4;
+  }
+  .step-item.active .step-num, .step-item.done .step-num { opacity: 1; }
+  .step-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    line-height: 1.4;
+  }
+  .step-item.active .step-label, .step-item.done .step-label { opacity: 1; }
+  .step-content { display: none; }
+  .step-content.active { display: block; }
+  .step-section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .step-section-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+  .plan-select-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .plan-select-card {
+    background: var(--bg-warm);
+    padding: 28px 24px;
+    cursor: none;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .plan-select-card:hover { background: var(--surface); }
+  .plan-select-card.selected { background: var(--text-dark); color: #fff; }
+  .plan-select-card.selected::before {
+    content: '✓';
+    position: absolute; top: 12px; right: 12px;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .psc-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .psc-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .psc-note { font-size: 12px; font-weight: 300; opacity: 0.6; }
+  .date-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 32px;
+  }
+  .date-cell {
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    border: 1px solid transparent;
+    cursor: none;
+    transition: all 0.2s;
+  }
+  .date-cell.day-header { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+  .date-cell.available:hover { border-color: var(--accent); color: var(--accent); }
+  .date-cell.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .date-cell.disabled { opacity: 0.3; pointer-events: none; }
+  .time-slots {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px;
+  }
+  .time-slot {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    cursor: none;
+    transition: all 0.2s;
+    background: var(--bg-warm);
+  }
+  .time-slot:hover { border-color: var(--accent); color: var(--accent); }
+  .time-slot.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .step-nav {
+    display: flex; gap: 12px; margin-top: 40px;
+  }
+  .btn-next {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--text-dark);
+    color: #fff;
+    padding: 16px 32px;
+    border: none;
+    transition: background 0.2s;
+  }
+  .btn-next:hover { background: var(--accent); }
+  .btn-back {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--text-dark);
+    padding: 16px 32px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--text-dark); }
+  .booking-sidebar {
+    padding: 40px 32px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+  }
+  .sidebar-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-line {
+    display: flex; justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .sidebar-line .label { color: var(--text-muted); font-weight: 300; }
+  .sidebar-line .value { font-weight: 500; }
+  .sidebar-total {
+    display: flex; justify-content: space-between;
+    padding: 20px 0;
+    margin-top: 8px;
+  }
+  .sidebar-total .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .sidebar-total .value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .sidebar-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff;
+    padding: 18px 24px;
+    border: none;
+    width: 100%;
+    margin-top: 24px;
+    transition: background 0.2s;
+  }
+  .sidebar-cta:hover { background: var(--accent-light); }
+  .sidebar-help {
+    margin-top: 32px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .sidebar-help-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .sidebar-help a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #25D366;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  /* ==================== LOFT NIGHTS PAGE ==================== */
+  .nights-page { background: var(--bg-dark); color: #fff; }
+  .nights-hero-full {
+    min-height: calc(100vh - 64px);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 80px 48px;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-dark);
+  }
+  .nights-hero-grid {
+    position: absolute; inset: 0;
+    background: 
+      repeating-linear-gradient(0deg, transparent, transparent 80px, rgba(232,100,10,0.04) 80px, rgba(232,100,10,0.04) 81px),
+      repeating-linear-gradient(90deg, transparent, transparent 80px, rgba(232,100,10,0.04) 80px, rgba(232,100,10,0.04) 81px);
+  }
+  .nights-hero-orb {
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,100,10,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .nights-hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    position: relative; z-index: 2;
+  }
+  .nights-hero-headline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 14vw, 180px);
+    line-height: 0.88;
+    color: #fff;
+    letter-spacing: -1px;
+    position: relative; z-index: 2;
+  }
+  .nights-hero-headline span { color: var(--accent); }
+  .nights-hero-desc {
+    font-size: 18px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.45);
+    max-width: 440px;
+    line-height: 1.7;
+    margin-top: 32px;
+    margin-bottom: 40px;
+    position: relative; z-index: 2;
+  }
+  .btn-nights {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff;
+    padding: 18px 36px;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+    position: relative; z-index: 2;
+    transition: background 0.2s;
+  }
+  .btn-nights:hover { background: var(--accent-light); }
+  .nights-what { padding: 100px 48px; }
+  .nights-what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+  .nights-what-content p {
+    font-size: 20px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.8;
+  }
+  .nights-what-content p + p { margin-top: 20px; }
+  .nights-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border-dark);
+    border: 1px solid var(--border-dark);
+  }
+  .nights-stat {
+    background: var(--surface-dark);
+    padding: 40px 32px;
+  }
+  .nights-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 64px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .nights-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+  }
+  .past-sessions { padding: 0 48px 100px; }
+  .sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border-dark);
+    border: 1px solid var(--border-dark);
+    margin-top: 60px;
+  }
+  .session-card {
+    background: var(--surface-dark);
+    padding: 40px 32px;
+    transition: background 0.2s;
+  }
+  .session-card:hover { background: #222220; }
+  .session-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: rgba(255,255,255,0.1);
+    margin-bottom: 24px;
+  }
+  .session-topic {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: #fff;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .session-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+  }
+  .session-tag {
+    display: inline-block;
+    margin-top: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(232,100,10,0.3);
+    padding: 4px 10px;
+  }
+  .nights-apply { padding: 100px 48px; background: var(--surface-dark); }
+  .nights-apply-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .how-steps { margin-top: 40px; }
+  .how-step {
+    display: flex; gap: 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border-dark);
+  }
+  .how-step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    color: var(--accent);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 48px;
+    opacity: 0.7;
+  }
+  .how-step-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .how-step-desc { font-size: 13px; font-weight: 300; color: rgba(255,255,255,0.4); line-height: 1.6; }
+  .apply-form-wrap {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-dark);
+    padding: 48px;
+  }
+  .apply-form-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: #fff;
+    margin-bottom: 32px;
+    letter-spacing: 1px;
+  }
+  .form-field { margin-bottom: 20px; }
+  .form-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    display: block;
+    margin-bottom: 8px;
+  }
+  .form-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 14px 16px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    color: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: rgba(255,255,255,0.2); }
+  .form-submit {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff;
+    padding: 16px 32px;
+    border: none;
+    width: 100%;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .form-submit:hover { background: var(--accent-light); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--border);
+    background: var(--border);
+    gap: 1px;
+    margin: 0 48px;
+  }
+  .stat-item {
+    background: var(--bg-warm);
+    padding: 40px 32px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px); }
+  }
+  @keyframes fadeLeft {
+    to { opacity: 1; transform: translateX(0); }
+    from { opacity: 0; transform: translateX(20px); }
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .section, .floormap-section, .location-section, .nights-teaser, .faq-section { padding: 60px 20px; }
+    .hero { padding: 0 20px 60px; }
+    .plans-grid { grid-template-columns: 1fr; }
+    .amenities-grid { grid-template-columns: repeat(2, 1fr); }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .location-grid { grid-template-columns: 1fr; }
+    .nights-inner { grid-template-columns: 1fr; gap: 40px; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); margin: 0 20px; }
+    .full-plans-grid { grid-template-columns: 1fr; }
+    .addons-grid { grid-template-columns: 1fr; }
+    .booking-layout { grid-template-columns: 1fr; }
+    .booking-sidebar { display: none; }
+    .plan-select-grid { grid-template-columns: 1fr; }
+    .nights-what-grid { grid-template-columns: 1fr; }
+    .sessions-grid { grid-template-columns: 1fr; }
+    .nights-apply-inner { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+    .floormap-container { flex-direction: column; }
+    .floormap-legend { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAVIGATION -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo" onclick="showPage('home')">LOFT<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')">Home</a></li>
+    <li><a href="#" onclick="showPage('plans')">Plans</a></li>
+    <li><a href="#" onclick="showPage('nights')">LOFT Nights</a></li>
+    <li><a href="#" class="nav-cta" onclick="showPage('book')">Book Now</a></li>
+  </ul>
+</nav>
+
+<!-- WHATSAPP FAB -->
+<a class="whatsapp-fab" href="https://wa.me/91XXXXXXXXXX" target="_blank">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  Need help?
+</a>
+
+<!-- ======================== HOME PAGE ======================== -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-number">6</div>
+    <p class="hero-eyebrow">Trimurti Nagar, Nagpur — Est. 2026</p>
+    <h1 class="hero-headline">
+      Coworking<br>for people<br>who <em>build.</em>
+    </h1>
+    <p class="hero-sub">Day passes, monthly desks, meeting rooms — built for founders, freelancers, and small teams in Nagpur.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary" onclick="showPage('book')">Book a Day Pass</a>
+      <a href="#" class="btn-outline" onclick="showPage('plans')">View Plans →</a>
+    </div>
+    <div class="hero-trust">
+      <span class="trust-item"><span>●</span>Fast Wi-Fi</span>
+      <span class="trust-item"><span>●</span>Quiet Zones</span>
+      <span class="trust-item"><span>●</span>6 Private Cabins</span>
+      <span class="trust-item"><span>●</span>Café Loft</span>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar reveal">
+    <div class="stat-item">
+      <span class="stat-num">6</span>
+      <span class="stat-label">Private Cabins</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">48+</span>
+      <span class="stat-label">Seat Capacity</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">1Gbps</span>
+      <span class="stat-label">Fibre Wi-Fi</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">24/7</span>
+      <span class="stat-label">Access</span>
+    </div>
+  </div>
+
+  <!-- PLANS PREVIEW -->
+  <section class="section reveal">
+    <p class="section-label">Pricing</p>
+    <h2 class="section-title">Pick your<br>workspace.</h2>
+    <div class="plans-grid">
+      <div class="plan-card">
+        <p class="plan-name">Day Pass</p>
+        <p class="plan-price">₹299</p>
+        <p class="plan-price-note">per day</p>
+        <ul class="plan-features">
+          <li>Open desk access</li>
+          <li>High-speed Wi-Fi</li>
+          <li>Café Loft access</li>
+          <li>Printing (5 pages)</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Now</a>
+      </div>
+      <div class="plan-card featured">
+        <span class="plan-badge">Most Popular</span>
+        <p class="plan-name">Dedicated Desk</p>
+        <p class="plan-price">₹4,999</p>
+        <p class="plan-price-note">per month</p>
+        <ul class="plan-features">
+          <li>Your own desk, locked drawer</li>
+          <li>24/7 access</li>
+          <li>4 meeting room hrs/mo</li>
+          <li>Business address</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Now</a>
+      </div>
+      <div class="plan-card">
+        <p class="plan-name">Private Cabin</p>
+        <p class="plan-price">₹14k</p>
+        <p class="plan-price-note">starting per month</p>
+        <ul class="plan-features">
+          <li>4–10 seat private cabin</li>
+          <li>Locked, branded space</li>
+          <li>8 meeting room hrs/mo</li>
+          <li>Business address</li>
+          <li>Team of 2–10 people</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Now</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLOOR MAP -->
+  <section class="floormap-section reveal">
+    <p class="section-label" style="color:rgba(232,100,10,0.8)">Space Layout</p>
+    <h2 class="section-title">6 private cabins.<br>1 open café.<br>Your call.</h2>
+    <div class="floormap-container">
+      <div class="floormap-svg-wrap">
+        <div class="map-tooltip" id="mapTooltip"></div>
+        <svg id="floor-svg" viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background -->
+          <rect width="700" height="480" fill="#111110"/>
+          <!-- Outer walls -->
+          <rect x="20" y="20" width="660" height="440" fill="none" stroke="#2A2926" stroke-width="2"/>
+          
+          <!-- Server Room -->
+          <rect class="wall" x="30" y="30" width="80" height="70" rx="0"/>
+          <text class="zone-label" x="70" y="68" text-anchor="middle">SERVER</text>
+          <text class="zone-label" x="70" y="78" text-anchor="middle">ROOM</text>
+
+          <!-- Cabin 6 (top-left, large) -->
+          <rect class="cabin-zone" id="zone-c6" x="120" y="30" width="180" height="130" rx="0" data-name="Cabin 6" data-seats="10" data-size="18'3 × 10'" data-price="₹18,000/mo"/>
+          <text class="zone-label" x="210" y="88" text-anchor="middle">CABIN 6</text>
+          <text class="zone-label" x="210" y="100" text-anchor="middle">10-SEATER</text>
+          <!-- Table representation -->
+          <rect x="155" y="55" width="110" height="70" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+          <circle cx="170" cy="48" r="6" fill="rgba(255,255,255,0.06)"/>
+          <circle cx="210" cy="48" r="6" fill="rgba(255,255,255,0.06)"/>
+          <circle cx="250" cy="48" r="6" fill="rgba(255,255,255,0.06)"/>
+          <circle cx="170" cy="134" r="6" fill="rgba(255,255,255,0.06)"/>
+          <circle cx="210" cy="134" r="6" fill="rgba(255,255,255,0.06)"/>
+          <circle cx="250" cy="134" r="6" fill="rgba(255,255,255,0.06)"/>
+
+          <!-- Cabin 5 (mid-left) -->
+          <rect class="cabin-zone" id="zone-c5" x="30" y="130" width="140" height="120" rx="0" data-name="Cabin 5" data-seats="4" data-size="14'4 × 9'6'" data-price="₹14,000/mo"/>
+          <text class="zone-label" x="100" y="185" text-anchor="middle">CABIN 5</text>
+          <text class="zone-label" x="100" y="197" text-anchor="middle">4-SEATER</text>
+
+          <!-- Cabin 4 (mid-left-bottom) -->
+          <rect class="cabin-zone" id="zone-c4" x="30" y="260" width="140" height="110" rx="0" data-name="Cabin 4" data-seats="4" data-size="15'5 × 9'5'" data-price="₹14,000/mo"/>
+          <text class="zone-label" x="100" y="310" text-anchor="middle">CABIN 4</text>
+          <text class="zone-label" x="100" y="322" text-anchor="middle">4-SEATER</text>
+
+          <!-- Reception -->
+          <rect class="open-zone" x="190" y="170" width="240" height="130" rx="0"/>
+          <text class="zone-label" x="310" y="228" text-anchor="middle">RECEPTION</text>
+          <text class="zone-label" x="310" y="240" text-anchor="middle">17'8 × 12'11</text>
+          <!-- Reception furniture -->
+          <rect x="265" y="200" width="90" height="50" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+          <ellipse cx="310" cy="265" rx="30" ry="20" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>
+
+          <!-- Café Loft -->
+          <rect class="open-zone" x="30" y="380" width="220" height="70" rx="0"/>
+          <text class="zone-label" x="140" y="412" text-anchor="middle">CAFÉ LOFT</text>
+          <text class="zone-label" x="140" y="424" text-anchor="middle">22'8 × 18'1</text>
+          <!-- Café circles -->
+          <circle cx="80" cy="410" r="15" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+          <circle cx="130" cy="425" r="15" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+          <circle cx="180" cy="410" r="15" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>
+
+          <!-- Cabin 1 (top-right) -->
+          <rect class="cabin-zone" id="zone-c1" x="440" y="30" width="230" height="130" rx="0" data-name="Cabin 1" data-seats="8" data-size="14'4 × 11'8'" data-price="₹16,000/mo"/>
+          <text class="zone-label" x="555" y="88" text-anchor="middle">CABIN 1</text>
+          <text class="zone-label" x="555" y="100" text-anchor="middle">8-SEATER</text>
+          <rect x="475" y="55" width="130" height="75" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+
+          <!-- Cabin 2 (mid-right top) -->
+          <rect class="cabin-zone" id="zone-c2" x="440" y="170" width="230" height="120" rx="0" data-name="Cabin 2" data-seats="8" data-size="15'7 × 9'8'" data-price="₹16,000/mo"/>
+          <text class="zone-label" x="555" y="225" text-anchor="middle">CABIN 2</text>
+          <text class="zone-label" x="555" y="237" text-anchor="middle">8-SEATER</text>
+          <rect x="470" y="188" width="130" height="70" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+
+          <!-- Discussion Room -->
+          <rect class="cabin-zone" id="zone-disc" x="440" y="300" width="140" height="110" rx="0" data-name="Discussion Room" data-seats="6" data-size="9'1 × 13'4'" data-price="₹400/hr"/>
+          <text class="zone-label" x="510" y="348" text-anchor="middle">DISCUSSION</text>
+          <text class="zone-label" x="510" y="360" text-anchor="middle">ROOM</text>
+
+          <!-- Cabin 3 (bottom-right) -->
+          <rect class="cabin-zone" id="zone-c3" x="590" y="300" width="80" height="110" rx="0" data-name="Cabin 3" data-seats="8" data-size="14'2 × 9'5'" data-price="₹16,000/mo"/>
+          <text class="zone-label" x="630" y="350" text-anchor="middle">C3</text>
+          <text class="zone-label" x="630" y="362" text-anchor="middle">8-SEA</text>
+
+          <!-- Toilet -->
+          <rect class="wall" x="260" y="420" width="80" height="40" rx="0"/>
+          <text class="zone-label" x="300" y="443" text-anchor="middle">TOILET</text>
+
+          <!-- Lift -->
+          <rect class="wall" x="175" y="340" width="50" height="50" rx="0"/>
+          <text class="zone-label" x="200" y="368" text-anchor="middle">LIFT</text>
+
+          <!-- Entrance -->
+          <rect x="340" y="168" width="50" height="4" fill="var(--accent)" opacity="0.5"/>
+          <text style="fill:rgba(232,100,10,0.6);font-family:'DM Mono',monospace;font-size:7px;letter-spacing:1px;text-transform:uppercase;" x="365" y="162" text-anchor="middle">ENTRANCE</text>
+
+          <!-- Compass -->
+          <text style="fill:rgba(255,255,255,0.15);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;" x="660" y="460" text-anchor="end">N ↑</text>
+          <text style="fill:rgba(255,255,255,0.1);font-family:'DM Mono',monospace;font-size:7px;" x="20" y="460">NTS</text>
+        </svg>
+      </div>
+      <div class="floormap-legend">
+        <p class="legend-title">Select a zone</p>
+        <div class="legend-item" onclick="selectZone('c6')">
+          <div class="legend-row">
+            <span class="legend-name">Cabin 6</span>
+            <span class="legend-seats">10 seats</span>
+          </div>
+          <div class="legend-price">₹18,000 / mo</div>
+        </div>
+        <div class="legend-item" onclick="selectZone('c1')">
+          <div class="legend-row">
+            <span class="legend-name">Cabin 1</span>
+            <span class="legend-seats">8 seats</span>
+          </div>
+          <div class="legend-price">₹16,000 / mo</div>
+        </div>
+        <div class="legend-item" onclick="selectZone('c2')">
+          <div class="legend-row">
+            <span class="legend-name">Cabin 2</span>
+            <span class="legend-seats">8 seats</span>
+          </div>
+          <div class="legend-price">₹16,000 / mo</div>
+        </div>
+        <div class="legend-item" onclick="selectZone('c3')">
+          <div class="legend-row">
+            <span class="legend-name">Cabin 3</span>
+            <span class="legend-seats">8 seats</span>
+          </div>
+          <div class="legend-price">₹16,000 / mo</div>
+        </div>
+        <div class="legend-item" onclick="selectZone('c5')">
+          <div class="legend-row">
+            <span class="legend-name">Cabin 5</span>
+            <span class="legend-seats">4 seats</span>
+          </div>
+          <div class="legend-price">₹14,000 / mo</div>
+        </div>
+        <div class="legend-item" onclick="selectZone('c4')">
+          <div class="legend-row">
+            <span class="legend-name">Cabin 4</span>
+            <span class="legend-seats">4 seats</span>
+          </div>
+          <div class="legend-price">₹14,000 / mo</div>
+        </div>
+        <div class="legend-item" onclick="selectZone('disc')">
+          <div class="legend-row">
+            <span class="legend-name">Discussion</span>
+            <span class="legend-seats">6 seats</span>
+          </div>
+          <div class="legend-price">₹400 / hr</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMENITIES -->
+  <section class="amenities-section section reveal">
+    <p class="section-label">Facilities</p>
+    <h2 class="section-title">Everything<br>you need.</h2>
+    <div class="amenities-grid">
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8.25a.75.75 0 01.75-.75h19.5a.75.75 0 010 1.5H2.25a.75.75 0 01-.75-.75zM12 4.5l3.75 3.75L12 12M12 12L8.25 8.25 12 4.5"/><path d="M3 16.5h18M3 19.5h18"/></svg>
+        <p class="amenity-name">1 Gbps Fibre Wi-Fi</p>
+        <p class="amenity-desc">Dedicated lines per cabin. No throttling, no shared bandwidth.</p>
+      </div>
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <p class="amenity-name">Private Cabins</p>
+        <p class="amenity-desc">6 soundproofed cabins from 4 to 10 seats. Lockable, branded.</p>
+      </div>
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/></svg>
+        <p class="amenity-name">Discussion Room</p>
+        <p class="amenity-desc">6-seat discussion room for quick standups, calls, and brainstorms.</p>
+      </div>
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5A3.375 3.375 0 006.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0015 2.25h-1.5a2.251 2.251 0 00-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 00-9-9z"/></svg>
+        <p class="amenity-name">Printing & Scanning</p>
+        <p class="amenity-desc">High-speed printer/scanner. Includes 10 pages/day for members.</p>
+      </div>
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+        <p class="amenity-name">Business Address</p>
+        <p class="amenity-desc">Register your company at our Trimurti Nagar, Nagpur address.</p>
+      </div>
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <p class="amenity-name">24/7 Access</p>
+        <p class="amenity-desc">Dedicated desk and cabin members get round-the-clock entry.</p>
+      </div>
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path d="M6 6h.008v.008H6V6z"/></svg>
+        <p class="amenity-name">LOFT Café</p>
+        <p class="amenity-desc">Open café zone, 22' × 18'. Coffee, conversations, and focus.</p>
+      </div>
+      <div class="amenity-card">
+        <svg class="amenity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+        <p class="amenity-name">High Uptime</p>
+        <p class="amenity-desc">Backup power, redundant internet — your work doesn't stop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section reveal">
+    <p class="section-label">Reviews</p>
+    <h2 class="section-title">From the<br>community.</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="rating-stars">★★★★★</div>
+        <p class="testimonial-quote">"Switched from working at home three months ago. My productivity tripled. The cabin is quiet, the Wi-Fi never drops, and the café is genuinely good."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">R</div>
+          <div>
+            <p class="author-name">Rishi Deshpande</p>
+            <p class="author-role">Founder, Fintech Startup</p>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="rating-stars">★★★★★</div>
+        <p class="testimonial-quote">"LOFT doesn't feel like a rented room — it feels like a home base. We moved our 4-person team here in month one and haven't looked back."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">P</div>
+          <div>
+            <p class="author-name">Priya Lad</p>
+            <p class="author-role">Creative Director, Design Studio</p>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="rating-stars">★★★★★</div>
+        <p class="testimonial-quote">"The LOFT Nights events alone are worth the membership. Met two potential clients and a co-founder at the last one."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">A</div>
+          <div>
+            <p class="author-name">Aarav Kulkarni</p>
+            <p class="author-role">Freelance Developer</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCATION -->
+  <section class="location-section reveal">
+    <p class="section-label" style="color:rgba(232,100,10,0.8)">Find Us</p>
+    <h2 class="section-title">Right in the<br>heart of Nagpur.</h2>
+    <div class="location-grid">
+      <div class="location-map-placeholder">
+        <div class="map-grid-lines"></div>
+        <div class="map-pin"></div>
+        <p class="map-pin-label">LOFT — Trimurti Nagar</p>
+      </div>
+      <div class="location-details">
+        <div class="location-item">
+          <p class="location-item-label">Address</p>
+          <p class="location-item-value">Trimurti Nagar, Nagpur<br>Maharashtra — 440022</p>
+        </div>
+        <div class="location-item">
+          <p class="location-item-label">Hours</p>
+          <p class="location-item-value">Mon – Sat: 8am – 10pm<br>Sunday: 9am – 6pm<br>24/7 for dedicated members</p>
+        </div>
+        <div class="location-item">
+          <p class="location-item-label">Parking</p>
+          <p class="location-item-value">Free 2-wheeler parking.<br>Street parking available nearby.</p>
+        </div>
+        <a href="https://goo.gl/maps" target="_blank" class="btn-outline" style="color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.2)">Get Directions →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOFT NIGHTS TEASER -->
+  <section class="nights-teaser reveal">
+    <div class="nights-inner">
+      <div class="nights-content">
+        <p class="section-label">Community</p>
+        <h2 class="section-title">LOFT<br>Nights.</h2>
+        <p class="nights-desc">Invite-only builder sessions hosted at LOFT after hours. Founders, freelancers, operators. Real conversations, no pitch decks.</p>
+        <div class="email-capture">
+          <input type="email" placeholder="your@email.com">
+          <button>Get Invites</button>
+        </div>
+      </div>
+      <div class="nights-visual">
+        <div class="nights-card">
+          <div class="nights-card-bg">01</div>
+          <div class="nights-card-content">
+            <p class="nights-card-topic">Building in<br>Tier-2 India</p>
+            <p class="nights-card-date">February 2026</p>
+          </div>
+        </div>
+        <div class="nights-card">
+          <div class="nights-card-bg">02</div>
+          <div class="nights-card-content">
+            <p class="nights-card-topic">The Freelancer<br>Rate Problem</p>
+            <p class="nights-card-date">March 2026</p>
+          </div>
+        </div>
+        <div class="nights-card">
+          <div class="nights-card-bg">03</div>
+          <div class="nights-card-content">
+            <p class="nights-card-topic">Fundraising<br>from Zero</p>
+            <p class="nights-card-date">March 2026</p>
+          </div>
+        </div>
+        <div class="nights-card">
+          <div class="nights-card-bg">04</div>
+          <div class="nights-card-content">
+            <p class="nights-card-topic">Hiring Your<br>First 5</p>
+            <p class="nights-card-date">April 2026 →</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq-section reveal">
+    <p class="section-label">FAQ</p>
+    <h2 class="section-title">Common<br>questions.</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What are the hours for day pass members? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Day pass members have access from 8am to 10pm on weekdays, and 9am to 6pm on weekends. For 24/7 access, choose a Dedicated Desk or Private Cabin plan.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How do I book a meeting room? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">You can book meeting rooms directly from our Book page by selecting the Discussion Room and choosing a time slot. Members get a monthly allocation of hours included in their plan.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Can I try LOFT before committing to a monthly plan? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Yes — grab a Day Pass for ₹299 or a Weekly Pass to try the space. No commitment required. Most members upgrade to monthly within the first week.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What's the internet speed like? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">We run a 1 Gbps fibre connection with dedicated lines per cabin zone. No throttling. We've reliably supported teams doing heavy video uploads and calls simultaneously.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is parking available? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">Free 2-wheeler parking is available in the building premises. Street parking for 4-wheelers is available nearby. We're also a short ride from Trimurti Square.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How do LOFT Nights work? <span class="faq-arrow">+</span></div>
+        <div class="faq-a">LOFT Nights are invite-only evening sessions for builders. They're not networking events — they're focused conversations around a single topic. Apply via the LOFT Nights page or get on our invite list.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <a class="footer-logo" href="#" onclick="showPage('home')">LOFT<span>.</span></a>
+        <p class="footer-tagline">A workspace built for people who build. Trimurti Nagar, Nagpur.</p>
+        <a href="https://wa.me/91XXXXXXXXXX" target="_blank" class="footer-contact-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Chat on WhatsApp
+        </a>
+      </div>
+      <div>
+        <p class="footer-col-title">Navigate</p>
+        <ul class="footer-links">
+          <li><a href="#" onclick="showPage('home')">Home</a></li>
+          <li><a href="#" onclick="showPage('plans')">Plans & Pricing</a></li>
+          <li><a href="#" onclick="showPage('book')">Book a Space</a></li>
+          <li><a href="#" onclick="showPage('nights')">LOFT Nights</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Spaces</p>
+        <ul class="footer-links">
+          <li><a href="#">Day Pass</a></li>
+          <li><a href="#">Dedicated Desk</a></li>
+          <li><a href="#">Private Cabin</a></li>
+          <li><a href="#">Meeting Rooms</a></li>
+          <li><a href="#">Event Space</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-col-title">Contact</p>
+        <ul class="footer-links">
+          <li><a href="mailto:hello@loft.in">hello@loft.in</a></li>
+          <li><a href="tel:+917XXXXXXXXX">+91 7XX XXX XXXX</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 LOFT — THE CO-WORKING SPACE, TRIMURTI NAGAR. ALL RIGHTS RESERVED.</p>
+      <p class="footer-copy">DESIGNED BY ARKA DESIGN STUDIO</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ======================== PLANS PAGE ======================== -->
+<div id="page-plans" class="page">
+  <section class="plans-hero">
+    <p class="section-label" style="color:rgba(232,100,10,0.8)">Pricing</p>
+    <h2 class="section-title" style="color:#fff">Simple plans.<br>No surprises.</h2>
+    <p class="plans-hero-desc">Pick the plan that fits how you work. Upgrade or downgrade anytime.</p>
+    <div class="pricing-toggle">
+      <button class="toggle-btn active" onclick="setToggle(this, 'monthly')">Monthly</button>
+      <button class="toggle-btn" onclick="setToggle(this, 'daily')">Daily</button>
+      <button class="toggle-btn" onclick="setToggle(this, 'hourly')">Hourly</button>
+    </div>
+  </section>
+
+  <section class="full-plans-section">
+    <div class="full-plans-grid">
+      <div class="plan-card">
+        <p class="plan-name">Day Pass</p>
+        <p class="plan-price">₹299</p>
+        <p class="plan-price-note">per day · no commitment</p>
+        <ul class="plan-features">
+          <li>Open desk in Café Loft</li>
+          <li>High-speed Wi-Fi</li>
+          <li>Coffee & tea</li>
+          <li>Printing (5 pages)</li>
+          <li>8am – 10pm access</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Today</a>
+      </div>
+      <div class="plan-card">
+        <p class="plan-name">Weekly Pass</p>
+        <p class="plan-price">₹1,499</p>
+        <p class="plan-price-note">per week · save 30%</p>
+        <ul class="plan-features">
+          <li>Open desk + locker</li>
+          <li>High-speed Wi-Fi</li>
+          <li>2 meeting room hrs</li>
+          <li>Unlimited printing</li>
+          <li>8am – 10pm access</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Week</a>
+      </div>
+      <div class="plan-card featured">
+        <span class="plan-badge">Most Popular</span>
+        <p class="plan-name">Dedicated Desk</p>
+        <p class="plan-price">₹4,999</p>
+        <p class="plan-price-note">per month</p>
+        <ul class="plan-features">
+          <li>Assigned desk + locked drawer</li>
+          <li>24/7 keycard access</li>
+          <li>4 meeting room hrs/mo</li>
+          <li>Business address</li>
+          <li>Unlimited printing</li>
+          <li>Guest passes (2/mo)</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Desk</a>
+      </div>
+      <div class="plan-card">
+        <p class="plan-name">Cabin (4-Seat)</p>
+        <p class="plan-price">₹14k</p>
+        <p class="plan-price-note">per month · cabins 4 & 5</p>
+        <ul class="plan-features">
+          <li>Private 4-seat cabin</li>
+          <li>Lockable, brandable</li>
+          <li>6 meeting room hrs/mo</li>
+          <li>Business address (team)</li>
+          <li>24/7 access for all members</li>
+          <li>Dedicated support</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Cabin</a>
+      </div>
+      <div class="plan-card">
+        <p class="plan-name">Cabin (8-Seat)</p>
+        <p class="plan-price">₹16k</p>
+        <p class="plan-price-note">per month · cabins 1, 2, 3</p>
+        <ul class="plan-features">
+          <li>Private 8-seat cabin</li>
+          <li>Lockable, brandable</li>
+          <li>8 meeting room hrs/mo</li>
+          <li>Business address (team)</li>
+          <li>24/7 access for all members</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Cabin</a>
+      </div>
+      <div class="plan-card">
+        <p class="plan-name">Cabin (10-Seat)</p>
+        <p class="plan-price">₹18k</p>
+        <p class="plan-price-note">per month · cabin 6</p>
+        <ul class="plan-features">
+          <li>Private 10-seat boardroom</li>
+          <li>Conference-ready setup</li>
+          <li>10 meeting room hrs/mo</li>
+          <li>Business address (team)</li>
+          <li>24/7 access for all members</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <a href="#" class="plan-cta" onclick="showPage('book')">Book Cabin</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="addons-section">
+    <h2 class="addons-title">Add-ons</h2>
+    <p class="addons-sub">Stack these on top of any plan</p>
+    <div class="addons-grid">
+      <div class="addon-card">
+        <div class="addon-check"></div>
+        <div>
+          <p class="addon-name">Business Address</p>
+          <p class="addon-desc">Use LOFT Trimurti Nagar as your official registered business address. GST & company registration ready.</p>
+          <p class="addon-price">₹499 / mo</p>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-check"></div>
+        <div>
+          <p class="addon-name">Extra Meeting Room Hours</p>
+          <p class="addon-desc">Bundle of 5 additional hours in the Discussion Room. Perfect for client-heavy months.</p>
+          <p class="addon-price">₹999 / 5 hrs bundle</p>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-check"></div>
+        <div>
+          <p class="addon-name">Interview Room Access</p>
+          <p class="addon-desc">Private, distraction-free space for hiring interviews, calls, and sensitive conversations.</p>
+          <p class="addon-price">₹300 / hr</p>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-check"></div>
+        <div>
+          <p class="addon-name">Event Space Booking</p>
+          <p class="addon-desc">After-hours access to the full Café Loft zone for team events, workshops, and meetups up to 30 people.</p>
+          <p class="addon-price">₹2,999 / evening</p>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-check"></div>
+        <div>
+          <p class="addon-name">Podcast Corner</p>
+          <p class="addon-desc">Acoustically treated corner with mic, stand, and headphones. Record solo or with a guest.</p>
+          <p class="addon-price">₹599 / hr</p>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-check"></div>
+        <div>
+          <p class="addon-name">Guest Day Passes</p>
+          <p class="addon-desc">Invite clients, collaborators, or friends for a day. Flexible allocation every month.</p>
+          <p class="addon-price">₹249 / pass</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-bottom" style="padding-top:40px">
+      <p class="footer-copy">© 2026 LOFT — TRIMURTI NAGAR, NAGPUR</p>
+      <a href="#" onclick="showPage('home')" class="footer-copy" style="color:rgba(232,100,10,0.6);text-decoration:none">← Back to Home</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ======================== BOOK PAGE ======================== -->
+<div id="page-book" class="page">
+  <div class="book-page">
+    <div class="book-hero">
+      <h1 class="book-hero-title">Book Your Space</h1>
+      <p class="book-hero-sub">Available today — confirm in under 2 minutes</p>
+    </div>
+    <div class="booking-layout">
+      <div class="booking-main">
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator">
+          <div class="step-item active" id="step-ind-1">
+            <span class="step-num">01</span>
+            <span class="step-label">Choose<br>Plan</span>
+          </div>
+          <div class="step-item" id="step-ind-2">
+            <span class="step-num">02</span>
+            <span class="step-label">Date &<br>Time</span>
+          </div>
+          <div class="step-item" id="step-ind-3">
+            <span class="step-num">03</span>
+            <span class="step-label">Select<br>Zone</span>
+          </div>
+          <div class="step-item" id="step-ind-4">
+            <span class="step-num">04</span>
+            <span class="step-label">Add-ons</span>
+          </div>
+          <div class="step-item" id="step-ind-5">
+            <span class="step-num">05</span>
+            <span class="step-label">Confirm<br>& Pay</span>
+          </div>
+        </div>
+
+        <!-- STEP 1: CHOOSE PLAN -->
+        <div class="step-content active" id="step-1">
+          <h2 class="step-section-title">Choose your plan</h2>
+          <p class="step-section-sub">What brings you in today?</p>
+          <div class="plan-select-grid">
+            <div class="plan-select-card selected" onclick="selectPlan(this, 'Day Pass', '₹299')">
+              <p class="psc-name">Day Pass</p>
+              <p class="psc-price">₹299 / day</p>
+              <p class="psc-note">Drop in, get work done</p>
+            </div>
+            <div class="plan-select-card" onclick="selectPlan(this, 'Weekly Pass', '₹1,499')">
+              <p class="psc-name">Weekly Pass</p>
+              <p class="psc-price">₹1,499 / week</p>
+              <p class="psc-note">Best value short-term</p>
+            </div>
+            <div class="plan-select-card" onclick="selectPlan(this, 'Dedicated Desk', '₹4,999')">
+              <p class="psc-name">Dedicated Desk</p>
+              <p class="psc-price">₹4,999 / mo</p>
+              <p class="psc-note">Your permanent home base</p>
+            </div>
+            <div class="plan-select-card" onclick="selectPlan(this, '4-Seat Cabin', '₹14,000')">
+              <p class="psc-name">4-Seat Cabin</p>
+              <p class="psc-price">₹14,000 / mo</p>
+              <p class="psc-note">Private for small teams</p>
+            </div>
+            <div class="plan-select-card" onclick="selectPlan(this, '8-Seat Cabin', '₹16,000')">
+              <p class="psc-name">8-Seat Cabin</p>
+              <p class="psc-price">₹16,000 / mo</p>
+              <p class="psc-note">Growing teams</p>
+            </div>
+            <div class="plan-select-card" onclick="selectPlan(this, 'Meeting Room', '₹400')">
+              <p class="psc-name">Meeting Room</p>
+              <p class="psc-price">₹400 / hr</p>
+              <p class="psc-note">Discussion room, hourly</p>
+            </div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-next" onclick="goStep(2)">Next: Pick a Date →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: DATE & TIME -->
+        <div class="step-content" id="step-2">
+          <h2 class="step-section-title">When are you coming in?</h2>
+          <p class="step-section-sub">Select a date and time slot</p>
+          <div class="date-grid">
+            <div class="date-cell day-header">SUN</div>
+            <div class="date-cell day-header">MON</div>
+            <div class="date-cell day-header">TUE</div>
+            <div class="date-cell day-header">WED</div>
+            <div class="date-cell day-header">THU</div>
+            <div class="date-cell day-header">FRI</div>
+            <div class="date-cell day-header">SAT</div>
+            <div class="date-cell disabled">9</div>
+            <div class="date-cell disabled">10</div>
+            <div class="date-cell disabled">11</div>
+            <div class="date-cell disabled">12</div>
+            <div class="date-cell disabled">13</div>
+            <div class="date-cell available" onclick="selectDate(this)">14</div>
+            <div class="date-cell available" onclick="selectDate(this)">15</div>
+            <div class="date-cell available selected" onclick="selectDate(this)">16</div>
+            <div class="date-cell available" onclick="selectDate(this)">17</div>
+            <div class="date-cell available" onclick="selectDate(this)">18</div>
+            <div class="date-cell available" onclick="selectDate(this)">19</div>
+            <div class="date-cell available" onclick="selectDate(this)">20</div>
+            <div class="date-cell available" onclick="selectDate(this)">21</div>
+            <div class="date-cell available" onclick="selectDate(this)">22</div>
+            <div class="date-cell available" onclick="selectDate(this)">23</div>
+            <div class="date-cell available" onclick="selectDate(this)">24</div>
+            <div class="date-cell available" onclick="selectDate(this)">25</div>
+            <div class="date-cell available" onclick="selectDate(this)">26</div>
+            <div class="date-cell available" onclick="selectDate(this)">27</div>
+            <div class="date-cell available" onclick="selectDate(this)">28</div>
+            <div class="date-cell available" onclick="selectDate(this)">29</div>
+            <div class="date-cell available" onclick="selectDate(this)">30</div>
+            <div class="date-cell available" onclick="selectDate(this)">31</div>
+          </div>
+          <div class="time-slots">
+            <div class="time-slot selected" onclick="selectTime(this)">8:00 AM</div>
+            <div class="time-slot" onclick="selectTime(this)">9:00 AM</div>
+            <div class="time-slot" onclick="selectTime(this)">10:00 AM</div>
+            <div class="time-slot" onclick="selectTime(this)">11:00 AM</div>
+            <div class="time-slot" onclick="selectTime(this)">12:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this)">2:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this)">3:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this)">4:00 PM</div>
+            <div class="time-slot" onclick="selectTime(this)">5:00 PM</div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-back" onclick="goStep(1)">← Back</button>
+            <button class="btn-next" onclick="goStep(3)">Next: Choose Zone →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: ZONE -->
+        <div class="step-content" id="step-3">
+          <h2 class="step-section-title">Pick your zone</h2>
+          <p class="step-section-sub">Tap a cabin on the map or use the list</p>
+          <div style="display:flex;gap:24px;align-items:flex-start;margin-bottom:32px;">
+            <div style="flex:1;background:#1A1A18;border:1px solid #2A2926;padding:20px;">
+              <svg viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+                <rect width="700" height="480" fill="#111110"/>
+                <rect x="20" y="20" width="660" height="440" fill="none" stroke="#2A2926" stroke-width="2"/>
+                <rect class="wall" x="30" y="30" width="80" height="70"/>
+                <text class="zone-label" x="70" y="70" text-anchor="middle">SERVER</text>
+                <rect class="cabin-zone" x="120" y="30" width="180" height="130" onclick="bookSelectZone('Cabin 6', '10-seat')"/>
+                <text class="zone-label" x="210" y="95" text-anchor="middle">CABIN 6 — 10 SEAT</text>
+                <rect class="cabin-zone" x="30" y="130" width="140" height="120" onclick="bookSelectZone('Cabin 5', '4-seat')"/>
+                <text class="zone-label" x="100" y="192" text-anchor="middle">CABIN 5 — 4 SEAT</text>
+                <rect class="cabin-zone" x="30" y="260" width="140" height="110" onclick="bookSelectZone('Cabin 4', '4-seat')"/>
+                <text class="zone-label" x="100" y="318" text-anchor="middle">CABIN 4 — 4 SEAT</text>
+                <rect class="open-zone" x="190" y="170" width="240" height="130"/>
+                <text class="zone-label" x="310" y="235" text-anchor="middle">RECEPTION / OPEN</text>
+                <rect class="open-zone" x="30" y="380" width="220" height="70"/>
+                <text class="zone-label" x="140" y="418" text-anchor="middle">CAFÉ LOFT — OPEN DESKS</text>
+                <rect class="cabin-zone" x="440" y="30" width="230" height="130" onclick="bookSelectZone('Cabin 1', '8-seat')"/>
+                <text class="zone-label" x="555" y="95" text-anchor="middle">CABIN 1 — 8 SEAT</text>
+                <rect class="cabin-zone" x="440" y="170" width="230" height="120" onclick="bookSelectZone('Cabin 2', '8-seat')"/>
+                <text class="zone-label" x="555" y="232" text-anchor="middle">CABIN 2 — 8 SEAT</text>
+                <rect class="cabin-zone" x="440" y="300" width="140" height="110" onclick="bookSelectZone('Discussion Room', '6-seat')"/>
+                <text class="zone-label" x="510" y="358" text-anchor="middle">DISCUSSION RM</text>
+                <rect class="cabin-zone" x="590" y="300" width="80" height="110" onclick="bookSelectZone('Cabin 3', '8-seat')"/>
+                <text class="zone-label" x="630" y="358" text-anchor="middle">C3</text>
+              </svg>
+            </div>
+            <div style="width:200px;flex-shrink:0;">
+              <p id="zone-selected-label" style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:1px;text-transform:uppercase;padding:16px;background:#1A1A18;border:1px solid #2A2926;">Tap a zone<br>to select</p>
+            </div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-back" onclick="goStep(2)">← Back</button>
+            <button class="btn-next" onclick="goStep(4)">Next: Add-ons →</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: ADD-ONS -->
+        <div class="step-content" id="step-4">
+          <h2 class="step-section-title">Any add-ons?</h2>
+          <p class="step-section-sub">All optional — add to your booking</p>
+          <div style="display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:32px;">
+            <div class="addon-card" style="background:var(--bg-warm);" onclick="toggleAddon(this, 'Business Address', '₹499')">
+              <div class="addon-check"></div>
+              <div><p class="addon-name">Business Address</p><p class="addon-price">₹499 / mo</p></div>
+            </div>
+            <div class="addon-card" style="background:var(--bg-warm);" onclick="toggleAddon(this, 'Extra Meeting Hours (5hr bundle)', '₹999')">
+              <div class="addon-check"></div>
+              <div><p class="addon-name">Extra Meeting Room Hours</p><p class="addon-price">₹999 / 5 hrs</p></div>
+            </div>
+            <div class="addon-card" style="background:var(--bg-warm);" onclick="toggleAddon(this, 'Podcast Corner (1hr)', '₹599')">
+              <div class="addon-check"></div>
+              <div><p class="addon-name">Podcast Corner Access</p><p class="addon-price">₹599 / hr</p></div>
+            </div>
+            <div class="addon-card" style="background:var(--bg-warm);" onclick="toggleAddon(this, 'Guest Day Pass', '₹249')">
+              <div class="addon-check"></div>
+              <div><p class="addon-name">Guest Day Pass</p><p class="addon-price">₹249 / pass</p></div>
+            </div>
+          </div>
+          <div class="step-nav">
+            <button class="btn-back" onclick="goStep(3)">← Back</button>
+            <button class="btn-next" onclick="goStep(5)">Review & Pay →</button>
+          </div>
+        </div>
+
+        <!-- STEP 5: CONFIRM -->
+        <div class="step-content" id="step-5">
+          <h2 class="step-section-title">Confirm & Pay</h2>
+          <p class="step-section-sub">Almost there — review your booking</p>
+          <div style="background:var(--surface);border:1px solid var(--border);padding:32px;margin-bottom:32px;">
+            <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);margin-bottom:20px;">Booking Summary</p>
+            <div id="final-summary" style="font-size:14px;line-height:2;color:var(--text-dark);">
+              Plan: Day Pass<br>Date: March 16, 2026<br>Time: 8:00 AM<br>Zone: Café Loft (Open Desk)<br>Total: ₹299
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;margin-bottom:32px;">
+            <div style="flex:1;">
+              <label class="form-label" style="color:var(--text-muted);">Full Name</label>
+              <input class="form-input" placeholder="Rishi Deshpande" style="background:var(--bg-warm);border-color:var(--border);color:var(--text-dark);">
+            </div>
+            <div style="flex:1;">
+              <label class="form-label" style="color:var(--text-muted);">Phone / WhatsApp</label>
+              <input class="form-input" placeholder="+91 98765 43210" style="background:var(--bg-warm);border-color:var(--border);color:var(--text-dark);">
+            </div>
+          </div>
+          <div style="margin-bottom:32px;">
+            <label class="form-label" style="color:var(--text-muted);">Email (for invoice)</label>
+            <input class="form-input" placeholder="rishi@startup.in" style="background:var(--bg-warm);border-color:var(--border);color:var(--text-dark);">
+          </div>
+          <div class="step-nav">
+            <button class="btn-back" onclick="goStep(4)">← Back</button>
+            <button class="btn-next" onclick="confirmBooking()" style="background:var(--accent);">Confirm & Pay ₹299 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="booking-sidebar">
+        <p class="sidebar-title">Your Booking</p>
+        <div class="sidebar-line"><span class="label">Plan</span><span class="value" id="sb-plan">Day Pass</span></div>
+        <div class="sidebar-line"><span class="label">Date</span><span class="value" id="sb-date">Mar 16, 2026</span></div>
+        <div class="sidebar-line"><span class="label">Time</span><span class="value" id="sb-time">8:00 AM</span></div>
+        <div class="sidebar-line"><span class="label">Zone</span><span class="value" id="sb-zone">Open Desk</span></div>
+        <div class="sidebar-total">
+          <span class="label">Total</span>
+          <span class="value" id="sb-total">₹299</span>
+        </div>
+        <button class="sidebar-cta" onclick="confirmBooking()">Pay Now</button>
+        <div class="sidebar-help">
+          <p class="sidebar-help-text">Need help booking?</p>
+          <a href="https://wa.me/91XXXXXXXXXX">Chat on WhatsApp →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== LOFT NIGHTS PAGE ======================== -->
+<div id="page-nights" class="page">
+  <div class="nights-page">
+
+    <!-- HERO -->
+    <section class="nights-hero-full">
+      <div class="nights-hero-grid"></div>
+      <div class="nights-hero-orb"></div>
+      <p class="nights-hero-eyebrow">Community · Invite Only · Nagpur</p>
+      <h1 class="nights-hero-headline">LOFT<br><span>Nights.</span></h1>
+      <p class="nights-hero-desc">Where builders meet builders. Invite-only evening sessions at LOFT after hours — no pitch decks, no panels. Just honest conversations.</p>
+      <a href="#nights-apply" class="btn-nights">Apply to Attend ↓</a>
+    </section>
+
+    <!-- WHAT IT IS -->
+    <section class="nights-what">
+      <p class="section-label">About</p>
+      <h2 class="section-title" style="color:#fff">Builder sessions<br>for serious people.</h2>
+      <div class="nights-what-grid">
+        <div class="nights-what-content">
+          <p>LOFT Nights is a monthly invite-only event series hosted at our co-working space in Trimurti Nagar. Each session centers on a single topic — fundraising, hiring, product, growth — and features one or two guests who have actually done the thing.</p>
+          <p>No slides. No sponsorships. No fluff. We cap attendance at 20 people so everyone talks. We've found that the best conversations happen in smaller rooms.</p>
+          <p>If you're building something in Nagpur — or anywhere in Central India — this is the room you want to be in.</p>
+        </div>
+        <div class="nights-stats">
+          <div class="nights-stat">
+            <p class="nights-stat-num">4</p>
+            <p class="nights-stat-label">Sessions Hosted</p>
+          </div>
+          <div class="nights-stat">
+            <p class="nights-stat-num">20</p>
+            <p class="nights-stat-label">Max Attendees</p>
+          </div>
+          <div class="nights-stat">
+            <p class="nights-stat-num">80+</p>
+            <p class="nights-stat-label">Alumni Network</p>
+          </div>
+          <div class="nights-stat">
+            <p class="nights-stat-num">0</p>
+            <p class="nights-stat-label">Pitch Decks. Ever.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAST SESSIONS -->
+    <section class="past-sessions">
+      <p class="section-label">Archive</p>
+      <h2 class="section-title" style="color:#fff">Past sessions.</h2>
+      <div class="sessions-grid">
+        <div class="session-card">
+          <p class="session-num">01</p>
+          <p class="session-topic">"Building in Tier-2 India — advantage or excuse?"</p>
+          <p class="session-meta">February 2026 · 18 Attendees</p>
+          <span class="session-tag">Startup · Growth</span>
+        </div>
+        <div class="session-card">
+          <p class="session-num">02</p>
+          <p class="session-topic">"The Freelancer Rate Problem — how to charge what you're worth"</p>
+          <p class="session-meta">February 2026 · 20 Attendees</p>
+          <span class="session-tag">Freelancing · Pricing</span>
+        </div>
+        <div class="session-card">
+          <p class="session-num">03</p>
+          <p class="session-topic">"Fundraising from Zero — what VCs don't tell you"</p>
+          <p class="session-meta">March 2026 · 16 Attendees</p>
+          <span class="session-tag">Venture · Capital</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO ATTEND + FORM -->
+    <section class="nights-apply" id="nights-apply">
+      <div class="nights-apply-inner">
+        <div>
+          <p class="section-label">How It Works</p>
+          <h2 class="section-title" style="color:#fff;font-size:48px;">Three steps<br>to get in.</h2>
+          <div class="how-steps">
+            <div class="how-step">
+              <span class="how-step-num">01</span>
+              <div>
+                <p class="how-step-title" style="color:#fff;">Apply below</p>
+                <p class="how-step-desc">Tell us what you're building and why you want to be in the room.</p>
+              </div>
+            </div>
+            <div class="how-step">
+              <span class="how-step-num">02</span>
+              <div>
+                <p class="how-step-title" style="color:#fff;">We curate</p>
+                <p class="how-step-desc">The LOFT team reviews applications and confirms attendance 5 days before the session.</p>
+              </div>
+            </div>
+            <div class="how-step">
+              <span class="how-step-num">03</span>
+              <div>
+                <p class="how-step-title" style="color:#fff;">Show up</p>
+                <p class="how-step-desc">LOFT Trimurti Nagar, 7pm. Bring your questions, leave your deck.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="apply-form-wrap">
+          <p class="apply-form-title">Apply for the Next Session</p>
+          <div class="form-field">
+            <label class="form-label">Your Name</label>
+            <input class="form-input" placeholder="Rishi Deshpande">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" placeholder="rishi@startup.in">
+          </div>
+          <div class="form-field">
+            <label class="form-label">What are you building?</label>
+            <input class="form-input" placeholder="e.g. B2B SaaS for logistics in India">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Why this session?</label>
+            <input class="form-input" placeholder="What do you want to take away?">
+          </div>
+          <button class="form-submit">Submit Application →</button>
+        </div>
+      </div>
+    </section>
+
+    <footer style="background:#0A0A09;border-top:1px solid #1A1A18;">
+      <div class="footer-bottom" style="padding:40px 48px;">
+        <p class="footer-copy">© 2026 LOFT — TRIMURTI NAGAR, NAGPUR</p>
+        <a href="#" onclick="showPage('home')" class="footer-copy" style="color:rgba(232,100,10,0.6);text-decoration:none;">← Back to LOFT.in</a>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 80);
+  });
+  document.addEventListener('mousedown', () => {
+    cursor.style.width = '6px'; cursor.style.height = '6px';
+    ring.style.width = '50px'; ring.style.height = '50px';
+  });
+  document.addEventListener('mouseup', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '36px'; ring.style.height = '36px';
+  });
+
+  // PAGE NAVIGATION
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    const nav = document.getElementById('mainNav');
+    if (name === 'nights') {
+      nav.classList.add('dark-nav');
+    } else {
+      nav.classList.remove('dark-nav');
+    }
+    window.scrollTo(0, 0);
+    initReveal();
+  }
+
+  // SCROLL REVEAL
+  function initReveal() {
+    const reveals = document.querySelectorAll('.page.active .reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+  }
+  window.addEventListener('load', initReveal);
+  window.addEventListener('scroll', initReveal);
+
+  // FLOOR MAP INTERACTIVITY
+  document.querySelectorAll('.cabin-zone').forEach(zone => {
+    zone.addEventListener('mouseenter', function(e) {
+      const name = this.getAttribute('data-name');
+      const seats = this.getAttribute('data-seats');
+      const size = this.getAttribute('data-size');
+      const price = this.getAttribute('data-price');
+      if (!name) return;
+      const tt = document.getElementById('mapTooltip');
+      if (tt) {
+        tt.innerHTML = `<strong>${name}</strong> · ${seats} seats · ${size}<br>${price}`;
+        tt.style.display = 'block';
+        tt.style.left = (e.offsetX + 10) + 'px';
+        tt.style.top = (e.offsetY + 10) + 'px';
+      }
+    });
+    zone.addEventListener('mousemove', function(e) {
+      const tt = document.getElementById('mapTooltip');
+      if (tt) {
+        tt.style.left = (e.offsetX + 10) + 'px';
+        tt.style.top = (e.offsetY + 10) + 'px';
+      }
+    });
+    zone.addEventListener('mouseleave', function() {
+      const tt = document.getElementById('mapTooltip');
+      if (tt) tt.style.display = 'none';
+    });
+  });
+
+  function selectZone(id) {
+    document.querySelectorAll('.cabin-zone').forEach(z => z.classList.remove('selected'));
+    document.querySelectorAll('.legend-item').forEach(l => l.classList.remove('selected'));
+    const zone = document.getElementById('zone-' + id);
+    if (zone) zone.classList.add('selected');
+    const items = document.querySelectorAll('.legend-item');
+    items.forEach((item, i) => {
+      const zids = ['c6','c1','c2','c3','c5','c4','disc'];
+      if (zids[i] === id) item.classList.add('selected');
+    });
+  }
+
+  // FAQ
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  // BOOKING WIZARD
+  let bookingData = { plan: 'Day Pass', price: 299, date: 'Mar 16', time: '8:00 AM', zone: 'Open Desk', addons: [] };
+
+  function goStep(n) {
+    document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+    document.querySelectorAll('[id^="step-ind-"]').forEach((el, i) => {
+      el.classList.remove('active', 'done');
+      if (i + 1 < n) el.classList.add('done');
+      if (i + 1 === n) el.classList.add('active');
+    });
+  }
+
+  function selectPlan(el, name, price) {
+    document.querySelectorAll('.plan-select-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    bookingData.plan = name;
+    bookingData.price = parseInt(price.replace(/[₹,]/g,''));
+    document.getElementById('sb-plan').textContent = name;
+    document.getElementById('sb-total').textContent = price;
+  }
+
+  function selectDate(el) {
+    document.querySelectorAll('.date-cell.available').forEach(d => d.classList.remove('selected'));
+    el.classList.add('selected');
+    bookingData.date = 'Mar ' + el.textContent;
+    document.getElementById('sb-date').textContent = bookingData.date + ', 2026';
+  }
+
+  function selectTime(el) {
+    document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    bookingData.time = el.textContent;
+    document.getElementById('sb-time').textContent = el.textContent;
+  }
+
+  function bookSelectZone(name, size) {
+    document.querySelectorAll('#step-3 .cabin-zone').forEach(z => z.classList.remove('selected'));
+    event.target.classList.add('selected');
+    bookingData.zone = name;
+    document.getElementById('sb-zone').textContent = name;
+    const label = document.getElementById('zone-selected-label');
+    if (label) label.innerHTML = `<span style="color:var(--accent);font-size:14px;font-weight:600;">${name}</span><br><span style="font-size:11px;opacity:0.5;">${size}</span>`;
+  }
+
+  function toggleAddon(el, name, price) {
+    const check = el.querySelector('.addon-check');
+    const idx = bookingData.addons.indexOf(name);
+    if (idx === -1) {
+      bookingData.addons.push(name);
+      el.style.background = 'var(--surface)';
+      check.style.background = 'var(--accent)';
+      check.style.borderColor = 'var(--accent)';
+    } else {
+      bookingData.addons.splice(idx, 1);
+      el.style.background = 'var(--bg-warm)';
+      check.style.background = '';
+      check.style.borderColor = '';
+    }
+  }
+
+  function confirmBooking() {
+    const summary = document.getElementById('final-summary');
+    if (summary) {
+      summary.innerHTML = `Plan: ${bookingData.plan}<br>Date: ${bookingData.date}, 2026<br>Time: ${bookingData.time}<br>Zone: ${bookingData.zone}<br>Add-ons: ${bookingData.addons.length ? bookingData.addons.join(', ') : 'None'}<br><br><strong>✓ Booking Confirmed! A WhatsApp confirmation has been sent.</strong>`;
+    }
+    goStep(5);
+  }
+
+  // PRICING TOGGLE
+  function setToggle(el, mode) {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>
